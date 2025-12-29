@@ -284,14 +284,26 @@
 
     <script>
         const encryptedSecretData = {
-            ciphertext: new Uint8Array([14, 36, 64, 89, 71]),
-            iv: new Uint8Array([145, 246, 4, 11, 62, 215, 84, 178, 174, 14, 252, 133]),
-            tag: new Uint8Array([123, 3, 76, 37, 81, 173, 123, 50, 222, 168, 191, 121, 92, 246, 67, 23])
+            ciphertext: new Uint8Array([91, 150, 89, 29, 240]),
+            iv: new Uint8Array([238, 95, 171, 134, 205, 57, 158, 60, 160, 149, 62, 179]),
+            tag: new Uint8Array([41, 34, 53, 104, 239, 78, 16, 80, 211, 195, 35, 222, 182, 170, 11, 210])
         };
+
+        async function generateStaticEncryptedData(keyValues, plaintext) {
+            let key = await deriveKey(keyValues);
+            let enc = await encryptMessage(plaintext, key);
+            let encStr = `{
+                ciphertext: new Uint8Array([${Array.from(enc.ciphertext).join(', ')}]),
+                iv: new Uint8Array([${Array.from(enc.iv).join(', ')}]),
+                tag: new Uint8Array([${Array.from(enc.tag).join(', ')}])
+            }`;
+            return encStr;
+        }
+
         // Derive encryption key from 5 numbers using PBKDF2
-        async function deriveKey(num1, num2, num3, num4, num5) {
+        async function deriveKey(nums) {
             // Convert numbers to string and concatenate
-            const keyMaterial = `${num1},${num2},${num3},${num4},${num5}`;
+            const keyMaterial = `${nums.join(',')}`;
             const encoder = new TextEncoder();
             const keyData = encoder.encode(keyMaterial);
             
@@ -352,10 +364,10 @@
         }
 
 
-        async function decodeInput(num1, num2, num3, num4, num5) {
+        async function decodeInput(nums) {
             // Try to decrypt the encrypted message
             try {
-                const key = await deriveKey(num1, num2, num3, num4, num5);
+                const key = await deriveKey(nums);
                 const decrypted = await decryptMessage(
                     encryptedSecretData.ciphertext,
                     encryptedSecretData.iv,
@@ -405,7 +417,7 @@
             const num4 = parseInt(document.getElementById('input4').value) || 0;
             const num5 = parseInt(document.getElementById('input5').value) || 0;
 
-            const result = await decodeInput(num1, num2, num3, num4, num5);
+            const result = await decodeInput([num1, num2, num3, num4, num5]);
             
             const resultElement = document.getElementById('result');
             resultElement.textContent = result;
