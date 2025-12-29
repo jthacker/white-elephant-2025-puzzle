@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>White Elephant Decoder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Cormorant+Garamond:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', 'Georgia', serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1b1b 50%, #1a1a1a 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 0.3; }
+        }
+
+        .tree {
+            position: absolute;
+            font-size: 3em;
+            opacity: 1;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .tree.left {
+            left: 0;
+            top: 0;
+        }
+
+        .tree.right {
+            right: 0;
+            top: 0;
+        }
+
+        .tree.bottom-left {
+            left: 0;
+            bottom: 0;
+        }
+
+        .tree.bottom-right {
+            right: 0;
+            bottom: 0;
+        }
+
+        .snowflake {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 1em;
+            animation: fall linear infinite, twinkle 3s ease-in-out infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            from {
+                top: -10%;
+                transform: translateX(0) rotate(0deg);
+            }
+            to {
+                top: 110%;
+                transform: translateX(100px) rotate(360deg);
+            }
+        }
+
+        .container {
+            background: linear-gradient(135deg, #faf8f3 0%, #fffef9 100%);
+            border: 2px solid #d4af37;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            padding: 60px 50px;
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(135deg, #d4af37, #8b6914, #d4af37);
+            border-radius: 8px;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            color: #8b1538;
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            color: #6b5b4f;
+            font-size: 1.1em;
+            margin-bottom: 50px;
+            font-style: italic;
+            letter-spacing: 0.5px;
+            font-weight: 300;
+        }
+
+        .prompt {
+            font-size: 1.3em;
+            color: #4a4a4a;
+            margin-bottom: 40px;
+            font-weight: 400;
+            line-height: 1.8;
+            letter-spacing: 0.3px;
+        }
+
+        .inputs-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .input-wrapper label {
+            font-size: 0.85em;
+            color: #6b5b4f;
+            margin-bottom: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            height: 75px;
+            font-size: 1.8em;
+            text-align: center;
+            border: 2px solid #d4af37;
+            border-radius: 4px;
+            outline: none;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: #8b1538;
+            background: #fffef9;
+            font-family: 'Cormorant Garamond', serif;
+            box-sizing: border-box;
+        }
+
+        input[type="number"]:focus {
+            border-color: #8b1538;
+            box-shadow: 0 0 0 3px rgba(139, 21, 56, 0.1), 0 4px 12px rgba(0, 0, 0, 0.15);
+            background: white;
+        }
+
+        button {
+            background: linear-gradient(135deg, #8b1538 0%, #6b0f2a 100%);
+            color: #faf8f3;
+            border: 1px solid #d4af37;
+            padding: 16px 48px;
+            font-size: 1.1em;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            margin-top: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            font-family: 'Cormorant Garamond', serif;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            background: linear-gradient(135deg, #9d1a42 0%, #7a1130 100%);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-container {
+            margin-top: 50px;
+            padding: 40px 30px;
+            background: linear-gradient(135deg, #f5f0e8 0%, #faf8f3 100%);
+            border: 1px solid #d4af37;
+            border-radius: 4px;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .result {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2em;
+            color: #8b1538;
+            font-weight: 600;
+            word-wrap: break-word;
+            max-width: 100%;
+            line-height: 1.4;
+            letter-spacing: 0.5px;
+        }
+
+        .result.empty {
+            color: #9a8b7f;
+            font-style: italic;
+            font-size: 1.2em;
+            font-weight: 300;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="tree left">🎄</div>
+        <div class="tree right">🎄</div>
+        <div class="tree bottom-left">🎄</div>
+        <div class="tree bottom-right">🎄</div>
+        <h1>White Elephant 2025 Decoder</h1>
+        <p class="subtitle">Unlock the hidden message</p>
+        
+        <div class="prompt">
+            Enter the puzzle code values to reveal the secret key
+        </div>
+
+        <div class="inputs-container">
+            <div class="input-wrapper">
+                <label>Puzzle #1</label>
+                <input type="number" id="input1" min="0" step="1">
+            </div>
+            <div class="input-wrapper">
+                <label>Puzzle #2</label>
+                <input type="number" id="input2" min="0" step="1">
+            </div>
+            <div class="input-wrapper">
+                <label>Puzzle #3</label>
+                <input type="number" id="input3" min="0" step="1">
+            </div>
+            <div class="input-wrapper">
+                <label>Puzzle #4</label>
+                <input type="number" id="input4" min="0" step="1">
+            </div>
+            <div class="input-wrapper">
+                <label>Puzzle #5</label>
+                <input type="number" id="input5" min="0" step="1">
+            </div>
+        </div>
+
+        <button onclick="processInputs()">Reveal</button>
+
+        <div class="result-container">
+            <div id="result" class="result empty">Enter numbers and click decode to see your message...</div>
+        </div>
+    </div>
+
+    <script>
+        const encryptedSecretData = {
+            ciphertext: new Uint8Array([14, 36, 64, 89, 71]),
+            iv: new Uint8Array([145, 246, 4, 11, 62, 215, 84, 178, 174, 14, 252, 133]),
+            tag: new Uint8Array([123, 3, 76, 37, 81, 173, 123, 50, 222, 168, 191, 121, 92, 246, 67, 23])
+        };
+        // Derive encryption key from 5 numbers using PBKDF2
+        async function deriveKey(num1, num2, num3, num4, num5) {
+            // Convert numbers to string and concatenate
+            const keyMaterial = `${num1},${num2},${num3},${num4},${num5}`;
+            const encoder = new TextEncoder();
+            const keyData = encoder.encode(keyMaterial);
+            
+            // Import key material
+            const baseKey = await crypto.subtle.importKey(
+                'raw',
+                keyData,
+                'PBKDF2',
+                false,
+                ['deriveBits', 'deriveKey']
+            );
+            
+            // Derive key using PBKDF2
+            const salt = encoder.encode('white-elephant-2025-salt');
+            const key = await crypto.subtle.deriveKey(
+                {
+                    name: 'PBKDF2',
+                    salt: salt,
+                    iterations: 100000,
+                    hash: 'SHA-256'
+                },
+                baseKey,
+                {
+                    name: 'AES-GCM',
+                    length: 256
+                },
+                false,
+                ['encrypt', 'decrypt']
+            );
+            
+            return key;
+        }
+
+        // Decrypt message using the derived key
+        async function decryptMessage(ciphertext, iv, tag, key) {
+            // Ensure we have proper Uint8Arrays
+            const ciphertextArray = new Uint8Array(ciphertext);
+            const tagArray = new Uint8Array(tag);
+            const ivArray = new Uint8Array(iv);
+            
+            // Combine ciphertext and tag for AES-GCM
+            // AES-GCM expects ciphertext followed by tag
+            const encryptedData = new Uint8Array(ciphertextArray.length + tagArray.length);
+            encryptedData.set(ciphertextArray, 0);
+            encryptedData.set(tagArray, ciphertextArray.length);
+            
+            const decrypted = await crypto.subtle.decrypt(
+                {
+                    name: 'AES-GCM',
+                    iv: ivArray
+                },
+                key,
+                encryptedData
+            );
+            
+            const decoder = new TextDecoder();
+            return decoder.decode(decrypted);
+        }
+
+
+        async function decodeInput(num1, num2, num3, num4, num5) {
+            // Try to decrypt the encrypted message
+            try {
+                const key = await deriveKey(num1, num2, num3, num4, num5);
+                const decrypted = await decryptMessage(
+                    encryptedSecretData.ciphertext,
+                    encryptedSecretData.iv,
+                    encryptedSecretData.tag,
+                    key
+                );
+                
+                // If decryption succeeds, return the decrypted message
+                if (decrypted) {
+                    return decrypted;
+                }
+            } catch (error) {
+                // Decryption failed - wrong key or corrupted data
+                console.error("Decryption failed");
+                console.error(error);
+                return "Your code is invalid.";
+            }
+        }
+
+        // Encrypt a message using Web Crypto API
+        async function encryptMessage(plaintext, key) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(plaintext);
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            
+            const encrypted = await crypto.subtle.encrypt(
+                {
+                    name: 'AES-GCM',
+                    iv: iv
+                },
+                key,
+                data
+            );
+            
+            const encryptedArray = new Uint8Array(encrypted);
+            const ciphertext = new Uint8Array(encryptedArray.slice(0, encryptedArray.length - 16));
+            const tag = new Uint8Array(encryptedArray.slice(encryptedArray.length - 16));
+            const ivCopy = new Uint8Array(iv);
+            
+            return { ciphertext, iv: ivCopy, tag };
+        }
+
+        async function processInputs() {
+            const num1 = parseInt(document.getElementById('input1').value) || 0;
+            const num2 = parseInt(document.getElementById('input2').value) || 0;
+            const num3 = parseInt(document.getElementById('input3').value) || 0;
+            const num4 = parseInt(document.getElementById('input4').value) || 0;
+            const num5 = parseInt(document.getElementById('input5').value) || 0;
+
+            const result = await decodeInput(num1, num2, num3, num4, num5);
+            
+            const resultElement = document.getElementById('result');
+            resultElement.textContent = result;
+            resultElement.classList.remove('empty');
+        }
+
+        // Allow Enter key to trigger decode
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                processInputs();
+            }
+        });
+
+        // Create snowflakes immediately
+        function createSnowflake(startPosition) {
+            const snowflakes = ['❄', '❅', '❆'];
+            const snowflake = document.createElement('div');
+            snowflake.className = 'snowflake';
+            snowflake.textContent = snowflakes[Math.floor(Math.random() * snowflakes.length)];
+            snowflake.style.left = Math.random() * 100 + '%';
+            snowflake.style.fontSize = (Math.random() * 0.8 + 0.6) + 'em';
+            const duration = Math.random() * 6 + 8;
+            snowflake.style.animationDuration = duration + 's';
+            
+            // If starting mid-animation, calculate delay to start animation partway through
+            if (startPosition !== undefined) {
+                // Calculate how far through the animation we should start
+                // startPosition ranges from -10% to 110%, animation goes from -10% to 110% (120% total)
+                const normalizedPosition = (startPosition + 10) / 120; // 0 to 1
+                snowflake.style.animationDelay = '-' + (normalizedPosition * duration) + 's';
+            } else {
+                snowflake.style.animationDelay = Math.random() * 3 + 's';
+            }
+            
+            snowflake.style.opacity = Math.random() * 0.3 + 0.2;
+            document.body.appendChild(snowflake);
+            
+            setTimeout(() => {
+                if (snowflake.parentNode) {
+                    snowflake.remove();
+                }
+            }, 20000);
+        }
+
+        // Auto-focus first input on load
+        window.addEventListener('load', async function() {
+            // Add select-on-focus behavior to all inputs
+            for (let i = 1; i <= 5; i++) {
+                const input = document.getElementById('input' + i);
+                input.addEventListener('focus', function() {
+                    this.select();
+                });
+                input.addEventListener('click', function() {
+                    this.select();
+                });
+            }
+            
+            document.getElementById('input1').focus();
+            
+            // Create initial batch of snowflakes immediately at various positions
+            for (let i = 0; i < 300; i++) {
+                // Start some snowflakes at random positions in their fall cycle
+                const startPosition = Math.random() * 120 - 10; // -10% to 110%
+                createSnowflake(startPosition);
+            }
+            
+            // Continuously add subtle snowflakes
+            setInterval(() => {
+                // Add 2 snowflakes at a time for more density
+                createSnowflake();
+                createSnowflake();
+            }, 400);
+        });
+    </script>
+</body>
+</html>
